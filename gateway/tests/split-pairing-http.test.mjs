@@ -10,7 +10,7 @@ const peers=new Set();
 const native=net.createServer(c=>{peers.add(c);c.on("close",()=>peers.delete(c));let buffer="";c.on("data",chunk=>{buffer+=chunk;if(!buffer.includes("\n"))return;const request=JSON.parse(buffer.split("\n")[0]);seen.push(request);c.end(JSON.stringify(reply)+"\n");});});
 await new Promise(r=>native.listen(sock,r));
 const portProbe=net.createServer();await new Promise(r=>portProbe.listen(0,"127.0.0.1",r));const port=portProbe.address().port;await new Promise(r=>portProbe.close(r));
-const gateway=path.resolve(new URL("..",import.meta.url).pathname),prefix=process.env.PREFIX||"/data/user/0/cc.codroid/files/usr";
+const gateway=path.resolve(new URL("..",import.meta.url).pathname),prefix=process.env.PREFIX||"/data/user/0/cc.ccc.app/files/usr";
 const env={...process.env,HOME:home,CCAPP_TEST:"1",CCAPP_HOME:home,CCAPP_WORKSPACE:home,CCAPP_PREFIX:prefix,CCAPP_PRIV_SOCK:sock,CCAPP_TOKEN_FILE:home+"/token",CCAPP_LOG:home+"/log",CCAPP_SHARED:""};
 let child,token,checks=0,log="";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

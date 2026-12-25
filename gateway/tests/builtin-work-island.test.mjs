@@ -114,9 +114,9 @@ test("work-island 内置模式：无需外部伴侣应用，仅向 ?notify=1 SSE
 
 test("Android 宿主内置工作岛契约：标准 API 36+ Live Updates（不锁厂商）+ 悬浮胶囊触摸穿透 + 权限声明", () => {
   const manifest = fs.readFileSync(path.join(root, "android", "AndroidManifest.xml"), "utf8");
-  const wiJava = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "WorkIsland.java"), "utf8");
-  const ovJava = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "WorkIslandOverlay.java"), "utf8");
-  const envJava = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "Env.java"), "utf8");
+  const wiJava = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "WorkIsland.java"), "utf8");
+  const ovJava = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "WorkIslandOverlay.java"), "utf8");
+  const envJava = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "Env.java"), "utf8");
   const devside = fs.readFileSync(path.join(root, "gateway", "gw", "devside.mjs"), "utf8");
 
   assert.ok(manifest.includes("android.permission.POST_PROMOTED_NOTIFICATIONS"), "Manifest 应声明 Android 16+ Live Updates 权限");

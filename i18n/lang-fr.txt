@@ -983,7 +983,7 @@
 983	« {q} » introuvable dans les messages chargés
 984	Installer depuis un fichier de boîte à outils déjà téléchargé
 985	Fichier local…
-986	Installer la boîte à outils depuis un fichier local ?\n\nChoisissez un devkit-cc.codroid.tar.gz (ou .tar), téléchargeable depuis la page des versions GitHub ou cccodroid.net. Il est comparé aux versions publiées avant l’installation ; le service est suspendu 1 à 2 minutes pendant l’installation.\nCe que vous avez installé avec pip / npm -g est conservé.
+986	Installer la boîte à outils depuis un fichier local ?\n\nChoisissez un devkit-cc.ccc.app.tar.gz (ou .tar), téléchargeable depuis la page des versions GitHub ou cccodroid.net. Il est comparé aux versions publiées avant l’installation ; le service est suspendu 1 à 2 minutes pendant l’installation.\nCe que vous avez installé avec pip / npm -g est conservé.
 987	Journal des commandes privilégiées
 988	Aucune commande n’a encore été exécutée via priv
 989	{n} dernières entrées (les plus récentes d’abord). Conservées sur cet appareil uniquement, jamais envoyées.

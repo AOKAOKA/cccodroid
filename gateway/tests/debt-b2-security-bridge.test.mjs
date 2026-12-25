@@ -18,7 +18,7 @@ test("⑥ claudeseal：formatProcMapsDev / procMapsHasInode 解析十六进制 m
   const dev = (0xfen << 8n) | 0x2an;
   assert.equal(formatProcMapsDev(dev), "fe:2a");
   const maps = [
-    "7f00000000-7f00001000 r-xp 00000000 fe:2a 1234567 /data/user/0/cc.codroid/files/home/.local/share/cccodroid/claude/2.1.323/claude",
+    "7f00000000-7f00001000 r-xp 00000000 fe:2a 1234567 /data/user/0/cc.ccc.app/files/home/.local/share/cccodroid/claude/2.1.323/claude",
     "7f00001000-7f00002000 rw-p 00001000 00:00 0 ",
   ].join("\n");
   assert.equal(procMapsHasInode(maps, dev, 1234567n, { execOnly: true }).matched, true);

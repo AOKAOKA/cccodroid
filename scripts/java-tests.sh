@@ -6,20 +6,20 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/cccodroid-java-tests.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
-javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/tests/stub/android/util/Base64.java" "$ROOT/android/java/cc/codroid/Ed25519.java" "$ROOT/android/tests/cc/codroid/Ed25519Vectors.java"
-java -cp "$OUT" cc.codroid.Ed25519Vectors
-javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/codroid/PrivRules.java" "$ROOT/android/tests/cc/codroid/PrivRulesTest.java"
-java -cp "$OUT" cc.codroid.PrivRulesTest
-javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/codroid/NoAskDuration.java" "$ROOT/android/tests/cc/codroid/NoAskDurationTest.java"
-java -cp "$OUT" cc.codroid.NoAskDurationTest
-javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/codroid/KeyAttest.java" "$ROOT/android/tests/cc/codroid/KeyAttestTest.java"
-java -cp "$OUT" cc.codroid.KeyAttestTest
-javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/codroid/SplitPairing.java" "$ROOT/android/tests/cc/codroid/SplitPairingTest.java"
-java -cp "$OUT" cc.codroid.SplitPairingTest
-javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/codroid/PrivateBackupStore.java" "$ROOT/android/tests/cc/codroid/PrivateBackupStoreTest.java" "$ROOT/android/tests/cc/codroid/PrivateBackupStoreMemoryTest.java" "$ROOT/android/tests/cc/codroid/PrivateBackupStoreLockTest.java"
-java -cp "$OUT" cc.codroid.PrivateBackupStoreTest
-java -Xmx32m -cp "$OUT" cc.codroid.PrivateBackupStoreMemoryTest
-java -cp "$OUT" cc.codroid.PrivateBackupStoreLockTest
+javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/tests/stub/android/util/Base64.java" "$ROOT/android/java/cc/ccc/app/Ed25519.java" "$ROOT/android/tests/cc/ccc/app/Ed25519Vectors.java"
+java -cp "$OUT" cc.ccc.app.Ed25519Vectors
+javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/ccc/app/PrivRules.java" "$ROOT/android/tests/cc/ccc/app/PrivRulesTest.java"
+java -cp "$OUT" cc.ccc.app.PrivRulesTest
+javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/ccc/app/NoAskDuration.java" "$ROOT/android/tests/cc/ccc/app/NoAskDurationTest.java"
+java -cp "$OUT" cc.ccc.app.NoAskDurationTest
+javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/ccc/app/KeyAttest.java" "$ROOT/android/tests/cc/ccc/app/KeyAttestTest.java"
+java -cp "$OUT" cc.ccc.app.KeyAttestTest
+javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/ccc/app/SplitPairing.java" "$ROOT/android/tests/cc/ccc/app/SplitPairingTest.java"
+java -cp "$OUT" cc.ccc.app.SplitPairingTest
+javac -encoding UTF-8 -nowarn -d "$OUT" "$ROOT/android/java/cc/ccc/app/PrivateBackupStore.java" "$ROOT/android/tests/cc/ccc/app/PrivateBackupStoreTest.java" "$ROOT/android/tests/cc/ccc/app/PrivateBackupStoreMemoryTest.java" "$ROOT/android/tests/cc/ccc/app/PrivateBackupStoreLockTest.java"
+java -cp "$OUT" cc.ccc.app.PrivateBackupStoreTest
+java -Xmx32m -cp "$OUT" cc.ccc.app.PrivateBackupStoreMemoryTest
+java -cp "$OUT" cc.ccc.app.PrivateBackupStoreLockTest
 # 更新说明挑版本：WhatsNew 引了安卓类，编译要 android.jar（平板 ~/.bldtools，或 ANDROID_JAR）；pick 本身不碰安卓接口
 # 若调用方显式指定了 ANDROID_JAR，则不再回退扫描系统默认 SDK 目录，避免错误路径被静默吞掉
 AJAR=${ANDROID_JAR:-$HOME/.bldtools/android.jar}
@@ -31,28 +31,28 @@ if [ -z "${ANDROID_JAR:-}" ] && [ ! -f "$AJAR" ]; then
   done
 fi
 if [ -f "$AJAR" ]; then
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$AJAR:$(ls "$ROOT"/third_party/shizuku/*.jar | tr '\n' ':')" $(find "$ROOT/android/java" -name '*.java') "$ROOT/android/tests/cc/codroid/WhatsNewPickTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.WhatsNewPickTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$AJAR:$(ls "$ROOT"/third_party/shizuku/*.jar | tr '\n' ':')" $(find "$ROOT/android/java" -name '*.java') "$ROOT/android/tests/cc/ccc/app/WhatsNewPickTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.WhatsNewPickTest
   # 第二份稳定性报告 l 组（BUG-A01/A02/A03/A04/A05 的纯逻辑；只调基本类型判断，不碰安卓运行时）
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/Stab2LHostTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.Stab2LHostTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/Stab2LHostTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.Stab2LHostTest
   # 05-工具包重装丢组件：同一版重装时组件自己 dpkg 包清单里的文件要跟着搬（只造 MANIFEST，不碰 org.json）
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/InstallerCarryTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.InstallerCarryTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/InstallerCarryTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.InstallerCarryTest
   # DeviceTools 两条打开 URL 路径统一严格校验（safeHttpUri / isSafeHttpUrl）
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/DeviceToolsUrlTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.DeviceToolsUrlTest
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/A11yProtectedPackageTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.A11yProtectedPackageTest
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/UpdaterDevkitStagedTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.UpdaterDevkitStagedTest
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/Wave3SecurityTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.Wave3SecurityTest
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/Wave5AndroidTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.Wave5AndroidTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/DeviceToolsUrlTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.DeviceToolsUrlTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/A11yProtectedPackageTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.A11yProtectedPackageTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/UpdaterDevkitStagedTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.UpdaterDevkitStagedTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/Wave3SecurityTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.Wave3SecurityTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/Wave5AndroidTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.Wave5AndroidTest
   # #277 侧栏 Web 入口：严格 URL 白名单、独立进程与数据目录、逐次导航校验
-  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/codroid/WebToolUrlTest.java"
-  java -cp "$OUT:$AJAR" cc.codroid.WebToolUrlTest
+  javac -encoding UTF-8 -nowarn -d "$OUT" -cp "$OUT:$AJAR" "$ROOT/android/tests/cc/ccc/app/WebToolUrlTest.java"
+  java -cp "$OUT:$AJAR" cc.ccc.app.WebToolUrlTest
 else
   if [ "${ALLOW_NO_ANDROID_JAR:-0}" = "1" ] && [ "${CI:-}" != "true" ] && [ "${GITHUB_ACTIONS:-}" != "true" ]; then
     echo "⚠ 跳过依赖 android.jar 的 Java 测试（ALLOW_NO_ANDROID_JAR=1，仅限本机）" >&2

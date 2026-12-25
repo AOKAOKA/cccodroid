@@ -88,7 +88,7 @@ test("卸载旧工具包上的组件：它记录里的同名包清单不能顶�
   fs.mkdirSync(info, { recursive: true });
   fs.mkdirSync(path.join(PREFIX, "bin"), { recursive: true });
   fs.writeFileSync(path.join(PREFIX, "bin/basepkg-tool"), "belongs to the current devkit");
-  fs.writeFileSync(path.join(info, "basepkg.list"), "/data/data/cc.codroid/files/usr/bin/basepkg-tool\n");
+  fs.writeFileSync(path.join(info, "basepkg.list"), "/data/data/cc.ccc.app/files/usr/bin/basepkg-tool\n");
   compWriteRecord("stale06", rec("stale06", { base: OLD,
     files: ["var/lib/dpkg/info/basepkg.list", "bin/basepkg-tool"] }));
   const r = await compRemove("stale06");

@@ -151,9 +151,9 @@ test("fonts.mjs: 满额时先认重再判断数量，避免并发导入把已有
 });
 
 test("A-P0-1..5 Android 宿主: ProofFlight 纪元/单飞、fetchStatic 限时限流、PAUSE_LOCK 引用计数与异步停网关", () => {
-  const envSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "Env.java"), "utf8");
-  const gwSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "GatewayService.java"), "utf8");
-  const mainSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "MainActivity.java"), "utf8");
+  const envSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "Env.java"), "utf8");
+  const gwSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "GatewayService.java"), "utf8");
+  const mainSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "MainActivity.java"), "utf8");
   assert.ok(envSrc.includes("class ProofFlight") && envSrc.includes("bootEpoch"), "Env.java 应使用 ProofFlight + bootEpoch 防跨代单飞污染");
   assert.ok(envSrc.includes("setConnectTimeout(1000)") && envSrc.includes("setReadTimeout(5000)"), "fetchStatic 应设短超时避免拖死 WebView 线程");
   assert.ok(gwSrc.includes("PAUSE_LOCK") && gwSrc.includes("pauseCount") && gwSrc.includes("killGatewayAsync"), "GatewayService 应采用 PAUSE_LOCK 引用计数与异步停网关");
@@ -163,7 +163,7 @@ test("A-P0-1..5 Android 宿主: ProofFlight 纪元/单飞、fetchStatic 限时�
   assert.ok(mainSrc.includes("DEVKIT_APPLYING") && mainSrc.includes("IK_LOCK"), "MainActivity 应具备 DEVKIT_APPLYING CAS 与 IK_LOCK");
   // pause 已改成引用计数：暂停窗口内想再踢一次网关，必须用不计数 pauseKick，
   // 否则「pause(true) 两次 + pause(false) 一次」会漏掉一次计数，放行后网关永远起不来
-  const frSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "FactoryReset.java"), "utf8");
+  const frSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "FactoryReset.java"), "utf8");
   assert.ok(gwSrc.includes("static void pauseKick()"), "GatewayService 应提供不改变引用计数的 pauseKick");
   assert.ok(mainSrc.includes("GatewayService.pauseKick();"), "deployAssets 的 finally 应用 pauseKick 补刀");
   assert.ok(frSrc.includes("GatewayService.pauseKick();"), "FactoryReset 的 finally 应用 pauseKick 补刀");
@@ -253,8 +253,8 @@ test("W-P0-4/W-P0-5 06-files.js & 18-terminal.js: 压缩任务重试瞬时错误
 });
 
 test("Shizuku & 静默自更新 502 防护：Priv 不用标准带参 waitFor/isAlive，Updater 前台静默装不提前杀网关，设置页遇 502 不藏卡片且自动重试自愈", async () => {
-  const privSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "Priv.java"), "utf8");
-  const updSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "Updater.java"), "utf8");
+  const privSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "Priv.java"), "utf8");
+  const updSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "Updater.java"), "utf8");
   assert.ok(!privSrc.includes(".waitFor(timeoutMs"), "Priv.java 严禁对 ShizukuRemoteProcess 调用未重写的 Process.waitFor(long, TimeUnit)");
   assert.ok(!privSrc.includes("p.isAlive()"), "Priv.java 严禁对 ShizukuRemoteProcess 调用未重写的 Process.isAlive()");
   assert.ok(privSrc.includes("waitProcess(p, timeoutMs)") && privSrc.includes("processAlive(p)"), "Priv.java 应统一通过 waitProcess / processAlive 处理远端进程");
@@ -355,8 +355,8 @@ test("Shizuku & 静默自更新 502 防护：Priv 不用标准带参 waitFor/isA
   assert.ok(timers.some((x) => x.delay === 2000), "瞬时 502 应在后台 2s 重拉");
 
   // ShizukuSetup 激活回前台用动态包名（兼容开发版 cc.codrdev），且无线 ADB 保活首轮延迟 15s 不抢占 reactivateAsync
-  const shzSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "codroid", "ShizukuSetup.java"), "utf8");
-  assert.ok(!shzSrc.includes("-n cc.codroid/.MainActivity"), "ShizukuSetup 不应写死 cc.codroid 包名，以免开发版 cc.codrdev 切回错包");
+  const shzSrc = fs.readFileSync(path.join(root, "android", "java", "cc", "ccc", "app", "ShizukuSetup.java"), "utf8");
+  assert.ok(!shzSrc.includes("-n cc.ccc.app/.MainActivity"), "ShizukuSetup 不应写死 cc.ccc.app 包名，以免开发版 cc.codrdev 切回错包");
   assert.ok(shzSrc.includes("ctx.getPackageName() + \"/\" + MainActivity.class.getName()"), "ShizukuSetup 应按当前应用包名切回前台");
   assert.ok(shzSrc.includes("scheduleWithFixedDelay(() -> keepaliveTick(worker), 15, 15, TimeUnit.SECONDS)"),
     "startKeepaliveWatch 首轮应延迟 15s，避免 0ms 抢占 busy 把开机/起服务的 reactivateAsync 顶掉");

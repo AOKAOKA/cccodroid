@@ -15,8 +15,8 @@ test("第二轮：/./、//、局部引号、反斜杠、通配与变量改形都
     ["Write", { file_path: "/h/.claude/./settings.json", content: "{}" }],
     ["Edit", { file_path: "/h/.claude//settings.local.json", old_string: "a", new_string: "b" }],
     ["Write", { file_path: "/h/.claude/.//./settings.json", content: "{}" }],
-    ["Edit", { file_path: "/data/user/0/cc.codroid/files/./app/server.mjs", old_string: "a", new_string: "b" }],
-    ["Write", { file_path: "/data/user/0/cc.codroid/files//app/server.mjs", content: "x" }],
+    ["Edit", { file_path: "/data/user/0/cc.ccc.app/files/./app/server.mjs", old_string: "a", new_string: "b" }],
+    ["Write", { file_path: "/data/user/0/cc.ccc.app/files//app/server.mjs", content: "x" }],
     ["Bash", { command: "curl http://127.0.0.1:8799/api/./perm/mode -d '{}'" }],
     ["Bash", { command: "curl http://127.0.0.1:8799/api//providers//save -d '{}'" }],
   ]) promptHit(tool, inp);

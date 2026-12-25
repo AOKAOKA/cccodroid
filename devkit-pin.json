@@ -1,26 +1,21 @@
 {
- "tag": "devkit-2026.11.21.2",
- "base": "https://github.com/greyoak111/cccodroid/releases/download/devkit-2026.11.21.2/",
- "target": "cc.codroid",
- "compat": 1,
- "gz": {
-  "file": "devkit-cc.codroid.tar.gz",
-  "sha256": "2bb52baec3174d2565aa645f3a56286733899317bc22b609772f149c5a00a86a",
-  "bytes": 705116909
- },
- "tar": {
-  "file": "devkit-cc.codroid.tar",
-  "sha256": "027c2aa1d7edfa00bda62da7181edf8fcdc1b8fae96d541a4503dcfd863123e8",
-  "bytes": 1956731904
- },
- "lock": {
-  "file": "devkit.lock.json",
-  "sha256": "999d3bc7da77cc818192f078097738e31a1e9192303a72c0cd31ac328feb5423",
-  "bytes": 138322
- },
- "modules": {
-  "file": "modules.json",
-  "sha256": "da6f96cfa2bbdad8ba332efcac8a7c1b0e78cf553b3950697216a8977827885f",
-  "bytes": 101387
- }
+  "tag": "devkit-2026.11.21.2",
+  "base": "file:///data/user/0/cc.fork.v4/files/home/workspace/cccodroid-devkit-1121/pinlocal-ccc/",
+  "target": "cc.ccc.app",
+  "compat": 1,
+  "gz": {
+    "file": "ccccc-devkit-2026.11.21.2-full.tar.gz",
+    "sha256": "1f0f23387127a4350e05735015604c858889335d346484162e3eebb3d4c67b21",
+    "bytes": 804789994
+  },
+  "lock": {
+    "file": "devkit.lock.json",
+    "sha256": "999d3bc7da77cc818192f078097738e31a1e9192303a72c0cd31ac328feb5423",
+    "bytes": 138322
+  },
+  "modules": {
+    "file": "modules.json",
+    "sha256": "e90d96a0569ee6957afd5cb7bfa6fd0f80987b68192951e9f35df57305482416",
+    "bytes": 101453
+  }
 }

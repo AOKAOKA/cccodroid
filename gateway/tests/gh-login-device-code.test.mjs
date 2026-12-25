@@ -33,13 +33,13 @@ test("parseGhDeviceOutput: 兼容剪贴板复制失败与复制成功两种 gh �
 
 test("ghLoginEnv: 剥离 PATH 中的 app/pre 避免 gh auth login 弹窗写剪贴板", () => {
   const env = ghLoginEnv({
-    CCAPP_RUNTIME: "/data/user/0/cc.codroid/files",
-    CCAPP_BIN: "/data/user/0/cc.codroid/files/app/bin",
-    PATH: "/data/user/0/cc.codroid/files/app/pre:/data/user/0/cc.codroid/files/usr/bin:/data/user/0/cc.codroid/files/app/bin:/system/bin",
+    CCAPP_RUNTIME: "/data/user/0/cc.ccc.app/files",
+    CCAPP_BIN: "/data/user/0/cc.ccc.app/files/app/bin",
+    PATH: "/data/user/0/cc.ccc.app/files/app/pre:/data/user/0/cc.ccc.app/files/usr/bin:/data/user/0/cc.ccc.app/files/app/bin:/system/bin",
   });
   assert.equal(env.NO_COLOR, "1");
   assert.equal(
     env.PATH,
-    "/data/user/0/cc.codroid/files/usr/bin:/data/user/0/cc.codroid/files/app/bin:/system/bin",
+    "/data/user/0/cc.ccc.app/files/usr/bin:/data/user/0/cc.ccc.app/files/app/bin:/system/bin",
   );
 });

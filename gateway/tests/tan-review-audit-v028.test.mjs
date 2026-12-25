@@ -137,12 +137,12 @@ test("Tan-P1-0 & R1-P1-2: build.sh 探活 cc4 防 e_type:2 且 install-claude.{s
 
 test("Wen-StepIn-v083-ZeroRegress: 对齐 v0.8.3 软链技能兼容、Consent 代次隔离、WhatsNew 繁中、DOCX 48MB 与前端细节", async () => {
   // 1. Consent.java grant() allocates distinct jobGen > dropGen
-  const consentJava = rd("android/java/cc/codroid/Consent.java");
+  const consentJava = rd("android/java/cc/ccc/app/Consent.java");
   assert.match(consentJava, /final long jobGen = nextGenLocked\(name\);/);
   assert.match(consentJava, /String\.valueOf\(jobGen\)/);
 
   // 2. WhatsNew.java preserves zh* prefix for zh-TW / zh-HK / zh-Hant
-  const whatsNewJava = rd("android/java/cc/codroid/WhatsNew.java");
+  const whatsNewJava = rd("android/java/cc/ccc/app/WhatsNew.java");
   assert.match(whatsNewJava, /\.toLowerCase\(java\.util\.Locale\.ROOT\)\.startsWith\("zh"\)/);
 
   // 3. docx-worker.js raises DOCX_HTML_MAX to 48 MiB for photo-heavy docx

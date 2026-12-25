@@ -983,7 +983,7 @@
 983	Tidak menemukan "{q}" di pesan yang dimuat
 984	Pilih file devkit yang sudah diunduh untuk dipasang
 985	File lokal…
-986	Pasang devkit dari file lokal?\n\nPilih devkit-cc.codroid.tar.gz (atau .tar); Anda bisa mengunduhnya dari halaman rilis GitHub atau cccodroid.net. Sebelum dipasang, file akan dicocokkan dengan rilis yang sudah diterbitkan; layanan berhenti selama 1–2 menit saat pemasangan.\nApa pun yang Anda pasang ke devkit dengan pip / npm -g akan dipertahankan.
+986	Pasang devkit dari file lokal?\n\nPilih devkit-cc.ccc.app.tar.gz (atau .tar); Anda bisa mengunduhnya dari halaman rilis GitHub atau cccodroid.net. Sebelum dipasang, file akan dicocokkan dengan rilis yang sudah diterbitkan; layanan berhenti selama 1–2 menit saat pemasangan.\nApa pun yang Anda pasang ke devkit dengan pip / npm -g akan dipertahankan.
 987	Log perintah istimewa
 988	Belum ada perintah yang dijalankan lewat priv
 989	{n} entri terakhir (terbaru di atas). Hanya disimpan di perangkat ini, tidak diunggah.

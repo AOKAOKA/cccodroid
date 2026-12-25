@@ -28,7 +28,7 @@ function probe(uiHost) {
       fwd: a.denyReason(req("127.0.0.1", "127.0.0.2"), u),
       local: a.denyReason(req("localhost", "127.0.0.1"), u),
     }));`;
-  const env = { ...process.env, CCAPP_PREFIX: process.env.CCAPP_PREFIX || "/data/data/cc.codroid/files/usr" };
+  const env = { ...process.env, CCAPP_PREFIX: process.env.CCAPP_PREFIX || "/data/data/cc.ccc.app/files/usr" };
   delete env.CCAPP_SPAWN_KEY;
   if (uiHost === undefined) delete env.CCAPP_UI_HOST; else env.CCAPP_UI_HOST = uiHost;
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", script], { env, encoding: "utf8", timeout: 20000 });

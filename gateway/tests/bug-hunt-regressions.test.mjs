@@ -30,9 +30,9 @@ test("loginBrowserEnv 剥离 app/pre 并在 PATH 最前挂接 xdg-open / termux-
   fs.writeFileSync(browser, "#!/bin/sh\necho \"$1\"\n", { mode: 0o700 });
 
   const env = loginBrowserEnv({
-    CCAPP_BIN: "/data/data/cc.codroid/files/app/bin",
-    CCAPP_RUNTIME: "/data/data/cc.codroid/files",
-    PATH: "/data/data/cc.codroid/files/app/pre:/data/data/cc.codroid/files/usr/bin:/system/bin",
+    CCAPP_BIN: "/data/data/cc.ccc.app/files/app/bin",
+    CCAPP_RUNTIME: "/data/data/cc.ccc.app/files",
+    PATH: "/data/data/cc.ccc.app/files/app/pre:/data/data/cc.ccc.app/files/usr/bin:/system/bin",
   }, loginDir, browser);
 
   const dirs = env.PATH.split(":");

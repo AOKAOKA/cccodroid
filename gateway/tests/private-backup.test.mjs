@@ -80,10 +80,10 @@ test("排障页按钮只发模式，原生结果按纯文本显示且进度能�
 
 test("最终恢复切换只在独立进程，启动恢复先于任何首选项读取", () => {
   const read = (p) => fs.readFileSync(new URL(p, import.meta.url), "utf8");
-  const main = read("../../android/java/cc/codroid/PrivateBackup.java");
-  const service = read("../../android/java/cc/codroid/PrivateBackupService.java");
-  const activity = read("../../android/java/cc/codroid/MainActivity.java");
-  const gateway = read("../../android/java/cc/codroid/GatewayService.java");
+  const main = read("../../android/java/cc/ccc/app/PrivateBackup.java");
+  const service = read("../../android/java/cc/ccc/app/PrivateBackupService.java");
+  const activity = read("../../android/java/cc/ccc/app/MainActivity.java");
+  const gateway = read("../../android/java/cc/ccc/app/GatewayService.java");
   const manifest = read("../../android/AndroidManifest.xml");
   assert.ok(!main.includes("PrivateBackupStore.commit("), "主进程不得直接提交恢复");
   assert.ok(main.includes("startForegroundService(service)") && main.includes("putBinder"));
@@ -110,7 +110,7 @@ test("最终恢复切换只在独立进程，启动恢复先于任何首选项�
 
 test("原生备份文案在九组 Android 词典中都实际存在，占位符不丢", () => {
   const java = ["PrivateBackup.java", "PrivateBackupService.java"]
-    .map((name) => fs.readFileSync(new URL(`../../android/java/cc/codroid/${name}`, import.meta.url), "utf8")).join("\n");
+    .map((name) => fs.readFileSync(new URL(`../../android/java/cc/ccc/app/${name}`, import.meta.url), "utf8")).join("\n");
   const required = new Set();
   for (const m of java.matchAll(/Tr\.[tf]\(([\s\S]*?)\)/g))
     for (const s of m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) {

@@ -983,7 +983,7 @@
 983	No se encontró «{q}» en los mensajes cargados
 984	Instalar desde un archivo de kit ya descargado
 985	Archivo local…
-986	¿Instalar el kit de desarrollo desde un archivo local?\n\nElige un devkit-cc.codroid.tar.gz (o .tar); puedes descargarlo de la página de versiones de GitHub o de cccodroid.net. Se compara con las versiones publicadas antes de instalar; el servicio se pausa 1–2 minutos durante la instalación.\nLo que instalaste en el kit con pip / npm -g se conserva.
+986	¿Instalar el kit de desarrollo desde un archivo local?\n\nElige un devkit-cc.ccc.app.tar.gz (o .tar); puedes descargarlo de la página de versiones de GitHub o de cccodroid.net. Se compara con las versiones publicadas antes de instalar; el servicio se pausa 1–2 minutos durante la instalación.\nLo que instalaste en el kit con pip / npm -g se conserva.
 987	Registro de comandos privilegiados
 988	Todavía no se ha ejecutado ningún comando con priv
 989	Últimas {n} entradas (las más recientes primero). Solo se guardan en este dispositivo; nunca se suben.

@@ -278,7 +278,7 @@ test("i18n 对齐：i18n/lang-*.txt 与 gateway/web/lang-en.js 键数一致，ja
     assert.equal(lines.length, enKeys, `i18n/lang-${lang}.txt 行数(${lines.length}) 必须与 lang-en.js(${enKeys}) 一致`);
   }
   const javaEn = JSON.parse(fs.readFileSync(path.join(ROOT, "android/assets/i18n/java-en.json"), "utf8"));
-  const javaDir = path.join(ROOT, "android/java/cc/codroid");
+  const javaDir = path.join(ROOT, "android/java/cc/ccc/app");
   for (const f of fs.readdirSync(javaDir).filter((x) => x.endsWith(".java"))) {
     const src = fs.readFileSync(path.join(javaDir, f), "utf8");
     for (const m of src.matchAll(/\bTr\.[tf]\(\s*"((?:[^"\\]|\\.)*)"/g)) {

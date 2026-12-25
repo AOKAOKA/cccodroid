@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="cc.codroid"
-    android:versionCode="155"
+    package="cc.ccc.app"
+    android:versionCode="157"
     android:versionName="0.8.5">
 
     <!-- targetSdk 28：29 起禁止执行应用可写目录里的程序（W^X），工具链只能「经加载器」跑（Env.applyLoader）。
@@ -64,7 +64,7 @@
     </queries>
 
     <application
-        android:label="cccodroid"
+        android:label="ccc"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:hasCode="true"
@@ -130,7 +130,7 @@
         <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="cc.codroid.shizuku"
+            android:authorities="cc.ccc.app.shizuku"
             android:multiprocess="false"
             android:enabled="true"
             android:exported="true"
@@ -139,7 +139,7 @@
         <!-- 往外分享文件（会话导出包、日志包）：不导出，只靠分享时一次性的读授权 -->
         <provider
             android:name=".Share"
-            android:authorities="cc.codroid.share"
+            android:authorities="cc.ccc.app.share"
             android:exported="false"
             android:grantUriPermissions="true" />
 
@@ -147,7 +147,7 @@
              只能走系统文件访问框架；权限只经系统选择器一次性授出，作用域只有 home/workspace（见 Docs.java） -->
         <provider
             android:name=".Docs"
-            android:authorities="cc.codroid.docs"
+            android:authorities="cc.ccc.app.docs"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">

@@ -593,7 +593,7 @@ export function privCall(req, timeoutMs = 20000) {
       return resolve({ ok: false, state: "unsupported", message: tz("开发端的 Shizuku 由 Shizuku 应用自己管理（priv 走 rish）") });
     }
     const MAX_RESP = 16 << 20;
-    const s = net.connect({ path: process.env.CCAPP_PRIV_SOCK || "/data/data/cc.codroid/files/.priv.sock" }, () => s.write(JSON.stringify(req) + "\n"));
+    const s = net.connect({ path: process.env.CCAPP_PRIV_SOCK || "/data/data/cc.ccc.app/files/.priv.sock" }, () => s.write(JSON.stringify(req) + "\n"));
     const chunks = [];
     let bytes = 0, settled = false;
     const done = (v) => { if (settled) return; settled = true; clearTimeout(t); resolve(v); };

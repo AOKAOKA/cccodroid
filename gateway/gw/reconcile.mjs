@@ -190,7 +190,7 @@ async function reconcileScan() {
     const lackCompIds = new Set();
     let lackHasNonComp = false;
     for (const [f, rels] of parsedLists) {
-      // 兼容旧版 relocateTree 遗留的裸包名 gdb auto-load 目录行（如 share/gdb/auto-load/data/data/cc.codroid）：
+      // 兼容旧版 relocateTree 遗留的裸包名 gdb auto-load 目录行（如 share/gdb/auto-load/data/data/cc.ccc.app）：
       // 若磁盘上对应当前 OWN 目录存在，视为旧迁移残留，不误报缺文件（P1-08）
       const filtered = OWN ? rels.filter((r) => {
         const m = /^(.*\/data\/(?:data|user\/0)\/)([^/]+)$/.exec(r);

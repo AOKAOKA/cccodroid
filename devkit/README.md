@@ -82,9 +82,9 @@ Go 块要先从同一 plan 重建，再把 overlay 传给所有 `build` / `modul
 
 ```sh
 node devkit/go-rebuild.mjs --plan out/modules.plan.json --cache cache --out out/go-overlay
-node devkit/devkit.mjs build --target cc.codroid --plan out/modules.plan.json \
+node devkit/devkit.mjs build --target cc.ccc.app --plan out/modules.plan.json \
   --out out --cache cache --go-overlay out/go-overlay
-node devkit/devkit.mjs modules --plan out/modules.plan.json --build --target cc.codroid \
+node devkit/devkit.mjs modules --plan out/modules.plan.json --build --target cc.ccc.app \
   --out out/modules --cache cache --go-overlay out/go-overlay
 ```
 
