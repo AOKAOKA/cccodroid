@@ -76,3 +76,38 @@ test("定制工具包（ccc sha）能匹配到官方 devkit base 的组件构建
     fs.rmSync(dkdir, { recursive: true, force: true });
   }
 });
+
+test("启动自愈：文件齐全但缺 .ok 的模块自动补标记，缺文件的模块不补", async () => {
+  if (!PREFIX) return;
+  const { healModuleMarks } = await import("../gw/modules.mjs");
+  const dk = path.join(PREFIX, "libexec", "devkit");
+  fs.mkdirSync(dk, { recursive: true });
+  fs.writeFileSync(path.join(PREFIX, ".devkit-ok"), JSON.stringify({ sha256: CCC_SHA, at: Date.now() }));
+  const mk = (id, files) => {
+    const d = path.join(dk, "modules", id);
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, "MANIFEST"), "x\n");
+    fs.writeFileSync(path.join(d, "FILES"), files.map((f) => f.rel).join("\n") + "\n");
+    for (const f of files) if (f.present) {
+      fs.mkdirSync(path.dirname(path.join(PREFIX, f.rel)), { recursive: true });
+      fs.writeFileSync(path.join(PREFIX, f.rel), "x");
+    }
+  };
+  mk("good", [{ rel: "bin/good", present: true }, { rel: "share/doc/good/copyright", present: false }]);
+  mk("bad", [{ rel: "bin/bad", present: false }]);
+  fs.writeFileSync(path.join(dk, "modules.json"), JSON.stringify({ target: "cc.ccc.app", release: "devkit-2026.11.21.2", modules: [
+    { id: "base", kind: "base", dir: "libexec/devkit", gz: { sha256: "x" } },
+    { id: "good", kind: "module", dir: "libexec/devkit/modules/good", gz: { sha256: "g" } },
+    { id: "bad", kind: "module", dir: "libexec/devkit/modules/bad", gz: { sha256: "b" } },
+  ] }));
+  try {
+    const n = await healModuleMarks();
+    assert.equal(n, 1);
+    assert.ok(fs.existsSync(path.join(dk, "modules", "good", ".ok")));
+    assert.ok(!fs.existsSync(path.join(dk, "modules", "bad", ".ok")));
+  } finally {
+    fs.rmSync(path.join(PREFIX, "bin", "good"), { force: true });
+    fs.rmSync(path.join(dk, "modules"), { recursive: true, force: true });
+    fs.rmSync(path.join(PREFIX, ".devkit-ok"), { force: true });
+  }
+});

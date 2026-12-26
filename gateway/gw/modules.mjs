@@ -58,6 +58,38 @@ export function modInstalled(mj, id) {
   return fs.existsSync(path.join(dirOf(m), ".ok")) && fs.existsSync(path.join(dirOf(m), "MANIFEST"));
 }
 const readLines = (f) => { try { return fs.readFileSync(f, "utf8").split("\n").filter(Boolean); } catch { return []; } };
+
+/** 启动自愈：ccc 定制离线工具包打包时没带上各模块的 .ok 标记，重装工具包后会全部显示「未安装」。
+ *  文件齐全（MANIFEST/FILES 在，FILES 里的非文档路径都在）时补写 .ok，免得每次重装都要重新下载几百 MB。 */
+export async function healModuleMarks() {
+  if (!PREFIX) return 0;
+  const mj = modulesInfo();
+  if (!mj) return 0;
+  let healed = 0;
+  for (const m of mj.modules || []) {
+    if (m.kind === "base" || !m.dir || !modDirOk(m.dir)) continue;
+    const d = dirOf(m);
+    if (fs.existsSync(path.join(d, ".ok"))) continue;
+    if (!fs.existsSync(path.join(d, "MANIFEST")) || !fs.existsSync(path.join(d, "FILES"))) continue;
+    const files = filesOf(m);
+    if (!files.length) continue;
+    let ok = true, n = 0;
+    for (const rel of files) {
+      if (/(^|\/)share\/doc\//.test(rel)) continue;   // 文档（Termux copyright 多是指向 LICENSES 的断链）不算缺
+      let st = null;
+      try { st = fs.lstatSync(path.join(PREFIX, rel)); } catch { ok = false; break; }
+      if (st.isSymbolicLink()) { try { fs.statSync(path.join(PREFIX, rel)); } catch { ok = false; break; } }
+      if (++n % 256 === 0) await new Promise((r) => setImmediate(r));
+    }
+    if (!ok) continue;
+    try {
+      fs.writeFileSync(path.join(d, ".ok"), JSON.stringify({ sha256: (m.gz && m.gz.sha256) || "", at: Date.now() }) + "\n");
+      healed++;
+    } catch {}
+  }
+  if (healed) log(`[mod] 已为 ${healed} 个文件齐全的模块补写 .ok 标记（离线工具包未带隐藏标记）`);
+  return healed;
+}
 /** 一块放进 $PREFIX 的全部路径（文件 + 软链），相对 $PREFIX */
 const filesOf = (m) => readLines(path.join(dirOf(m), "FILES")).filter(safeRel);
 
@@ -337,7 +369,9 @@ async function modRunInstall(mj, m, base, job) {
     try {
       // GitHub Release 与 dl.cccodroid.net 镜像逐字节同一份，内容按 modules.json 里的 sha256 把关
       const gh = base + m.gz.file, mirror = DEVKIT_MIRROR + base.replace(/\/$/, "").split("/").pop() + "/" + m.gz.file;
-      const srcs = modMirrorFirst ? [mirror, gh] : [gh, mirror];
+      // 改名构建（ccc）面向国内网络：GitHub 直连往往只有十几 KB/s，先走 dl.cccodroid.net 镜像（同一份文件，照样按 sha256 核）
+      const mirrorFirst = modMirrorFirst || !!(mj.target && mj.target !== "cc.codroid");
+      const srcs = mirrorFirst ? [mirror, gh] : [gh, mirror];
       let lastErr;
       for (let i = 0; i < 4 && !job.cancelled; i++) {
         const url = srcs[i % 2];

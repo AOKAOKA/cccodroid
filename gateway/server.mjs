@@ -72,6 +72,7 @@ import { routeDevside } from "./gw/devside.mjs";
 import { routeFeedback } from "./gw/feedback.mjs";
 import { ensureSessionRetention, migrateHookPause, routeExtensions } from "./gw/extensions.mjs";
 import { snapshotSessions } from "./gw/sessionsnap.mjs";
+import { healModuleMarks } from "./gw/modules.mjs";
 import { routeNotices } from "./gw/notices.mjs";
 import { routeReconcile } from "./gw/reconcile.mjs";
 import { PROJECTS, routeProjects } from "./gw/projects.mjs";
@@ -240,6 +241,8 @@ server.listen(CFG.port, "127.0.0.1", () => {
   ensureSessionRetention().catch((e) => log("补会话保留期失败: " + e.message));
   // 会话快照兜底（#299）：claude 自清理绕过回收站删 jsonl 时能从硬链接快照恢复；启动时一次，之后每 10 分钟一次
   try { snapshotSessions(); } catch (e) { log("会话快照失败: " + e.message); }
+  // 工具包模块自愈：离线工具包缺 .ok 标记时，文件齐全的模块启动后自动补上（不阻塞启动）
+  healModuleMarks().catch((e) => log("模块标记自愈失败: " + e.message));
   setInterval(guarded("会话快照", () => snapshotSessions()), 10 * 60e3).unref();
   try { startAutoClean(); } catch (e) { log("存储自动清理启动失败: " + e.message); }
   // 托管桥（OpenAI 兼容端点）是应用的子进程：应用升级/被系统清掉时桥跟着没了，以前要等下一句消息才冷启动。
