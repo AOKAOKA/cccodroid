@@ -7,7 +7,7 @@ import { CFG, LIVE, LAST_LANG, PREFIX, log, tr, tz } from "./config.mjs";
 import { claudeEnv, killTree } from "./claude.mjs";
 import { NEXT, readJsonObj, sendJson } from "./http.mjs";
 import { termEnv } from "./terminal.mjs";
-import { SKILLS_DIR, addMcp, removeMcp, skillMeta } from "./extensions.mjs";
+import { SKILLS_DIR, addMcp, removeMcp, skillMeta, userMcpDef } from "./extensions.mjs";
 import { modulesMissingFor } from "./modules.mjs";
 import { ghProxy, pget } from "./pget.mjs";
 import { clearComponentRemovedRecoveryLock, hasManagedBridgeRegistration, retireManagedBridge, warmManagedBridge } from "./managed-bridge.mjs";
@@ -819,7 +819,18 @@ function compMcpSpec(entry) {
 async function compRegisterMcp(id, b, rec) {
   const m = b.mcp;
   if (!m || !(rec.files || []).includes("bin/" + m.bin)) return;
-  const r = await addMcp({ name: m.name, transport: "stdio", target: path.join(PREFIX, "bin", m.bin) });
+  const target = path.join(PREFIX, "bin", m.bin);
+  // 已经存在同名用户级 MCP（例如之前扩展页不可用时手动装的 bilibili）：不重复注册，也不覆盖现有配置。
+  // 现有配置就指向本组件的命令时记进 rec.mcp，卸载时随组件一起清理；指向别处的不碰。
+  const cur = userMcpDef(m.name);
+  if (cur) {
+    let same = String(cur.command || "") === target;
+    if (!same) { try { same = fs.realpathSync(cur.command) === fs.realpathSync(target); } catch {} }
+    log(`[comp] ${id}：MCP ${m.name} 已在用户级存在，跳过注册（保留现有配置）`);
+    if (same && rec.mcp !== m.name) { rec.mcp = m.name; compWriteRecord(id, rec); }
+    return;
+  }
+  const r = await addMcp({ name: m.name, transport: "stdio", target });
   if (!r.ok) { log(`[comp] ${id} 注册 MCP ${m.name} 失败：${r.message || "?"}`); return; }
   rec.mcp = m.name;
   if (!compWriteRecord(id, rec)) log(`[comp] ${id} 注册了 MCP ${m.name}，但安装记录没写进去`);

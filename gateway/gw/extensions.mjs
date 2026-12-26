@@ -580,7 +580,7 @@ async function setSkillMode(dir, mode) {
 }
 
 /** 用户级 MCP 定义（~/.claude.json 顶层 mcpServers，只读）；项目级、账户连接器不归这里管 */
-function userMcpDef(name) {
+export function userMcpDef(name) {
   try {
     const j = JSON.parse(readSmallFile(path.join(CFG.home, ".claude.json"), 32 << 20) || "{}");
     const d = j && j.mcpServers && j.mcpServers[name];
