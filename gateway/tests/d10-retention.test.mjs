@@ -141,11 +141,12 @@ test("终端包装脚本：照用户级的合法值带上，没写或不合法�
   const sh = fs.existsSync("/system/bin/sh") ? "/system/bin/sh" : "/bin/sh";
   const sysEcho = fs.existsSync("/system/bin/echo") ? "/system/bin/echo" : null;
   if (!sysEcho) fs.writeFileSync(fake, `#!${sh}\nfor a in "$@"; do printf '%s\\n' "$a"; done\n`, { mode: 0o700 });
-  const days = () => {
-    const r = spawnSync(sh, [w, "-p", "hi"], { encoding: "utf8", env: { ...process.env, CCAPP_LD: sysEcho || fake, CCAPP_KEY_FILE: "", HOME: CFG.home } });
-    const a = sysEcho ? r.stdout.trim().split(/\s+/) : r.stdout.split("\n");
-    return JSON.parse(a[a.indexOf("--settings") + 1]).cleanupPeriodDays;
+  const argvOf = (extra = []) => {
+    const r = spawnSync(sh, [w, "-p", "hi", ...extra], { encoding: "utf8", env: { ...process.env, CCAPP_LD: sysEcho || fake, CCAPP_KEY_FILE: "", HOME: CFG.home } });
+    const a = sysEcho ? r.stdout.trim().split(/\s+/) : r.stdout.split("\n").filter((x) => x !== "");
+    return a;
   };
+  const days = () => JSON.parse(argvOf()[argvOf().indexOf("--settings") + 1]).cleanupPeriodDays;
   try {
     fs.rmSync(F, { force: true });
     assert.equal(days(), RETENTION_DAYS);
@@ -155,5 +156,32 @@ test("终端包装脚本：照用户级的合法值带上，没写或不合法�
     assert.equal(days(), RETENTION_DAYS);
     put('{"cleanupPeriodDays":"7"}');
     assert.equal(days(), RETENTION_DAYS);
+
+    // #299：用户 --settings 里的 cleanupPeriodDays 会被清掉（保留期只认用户级设置），其余键照留
+    fs.rmSync(F, { force: true });
+    const userJson = '{"disableAllHooks":true,"cleanupPeriodDays":1}';
+    let a = argvOf(["--settings", userJson]);
+    let idx = a.lastIndexOf("--settings");
+    assert.equal(JSON.parse(a[a.indexOf("--settings") + 1]).cleanupPeriodDays, RETENTION_DAYS, "内置保留期还在");
+    assert.deepEqual(JSON.parse(a[idx + 1]), { disableAllHooks: true }, "用户的 cleanupPeriodDays 被清掉，其他键保留");
+    assert.equal(a.filter((x) => x === "--settings").length, 2);
+
+    const sf = path.join(dir, "clean-settings.json");
+    fs.writeFileSync(sf, userJson);
+    a = argvOf(["--settings", sf]);
+    idx = a.lastIndexOf("--settings");
+    assert.deepEqual(JSON.parse(a[idx + 1]), { disableAllHooks: true }, "文件路径形式同样清洗");
+    a = argvOf([`--settings=${userJson}`]);
+    assert.deepEqual(JSON.parse(a.find((x) => x.startsWith("--settings=")).slice(11)), { disableAllHooks: true }, "--settings= 形式同样清洗");
+
+    // 用户级自己写了 45 天：内置保留期按 45 带；用户 --settings 的小值仍被清掉
+    put('{"cleanupPeriodDays":45}');
+    a = argvOf(["--settings", userJson]);
+    assert.equal(JSON.parse(a[a.indexOf("--settings") + 1]).cleanupPeriodDays, 45);
+    assert.deepEqual(JSON.parse(a[a.lastIndexOf("--settings") + 1]), { disableAllHooks: true });
+
+    // `--` 之后是位置参数，不当选项改
+    a = argvOf(["--", "--settings", userJson]);
+    assert.equal(a[a.length - 1], userJson, "`--` 之后原样保留");
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

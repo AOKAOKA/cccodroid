@@ -73,6 +73,21 @@ if [ "$SEALED" = 1 ]; then
   else OUT=$(run_node "$SEAL" --bin "$REAL_BIN" "$PWD" -- -- "$@") || exit $?; fi
   eval "set -- $OUT"
 else
+  # 防 #299：claude 的 cleanupPeriodDays 是全局的；用户自己再带 --settings 时 claude 只认最后一个，
+  # 里面的 cleanupPeriodDays 小值会顶掉上面的保留期，一次清掉全部超期会话且不进回收站。
+  # 这里把用户 --settings（JSON 字符串或文件路径）里的 cleanupPeriodDays 删掉，其余键照留；保留期只认用户级设置。
+  SANITIZE_JS='const fs=require("fs");const clean=(v)=>{let o=null;const t=String(v).trim();if(t.startsWith("{")){try{o=JSON.parse(t)}catch{return v}}else{try{o=JSON.parse(fs.readFileSync(v,"utf8"))}catch{return v}}if(!o||typeof o!=="object"||Array.isArray(o))return v;if(!Object.prototype.hasOwnProperty.call(o,"cleanupPeriodDays"))return v;delete o.cleanupPeriodDays;return JSON.stringify(o)};const q=(s)=>"\x27"+String(s).replace(/\x27/g,"\x27\\\x27\x27")+"\x27";const a=process.argv.slice(1),r=[];for(let i=0;i<a.length;i++){const x=a[i];if(x==="--"){r.push(...a.slice(i));break}if(x==="--settings"&&i+1<a.length){r.push(x,clean(a[i+1]));i++;continue}if(x.startsWith("--settings=")){r.push("--settings="+clean(x.slice(11)));continue}r.push(x)}process.stdout.write(r.map(q).join(" "))'
+  case " $* " in
+    *" --settings "*|*" --settings="*)
+      if OUT=$(run_node -e "$SANITIZE_JS" -- "$@") && [ -n "$OUT" ]; then
+        eval "set -- $OUT"
+      else
+        echo "cccodroid: 没有可用的 node，已忽略用户 --settings 以保护会话保留期" >&2
+        [ -n "$S" ] && set -- "$@" --settings "{$S}"
+        S=
+      fi
+      ;;
+  esac
   [ -n "$S" ] && set -- --settings "{$S}" "$@"
 fi
 # 清掉 LD_PRELOAD：shell 里的 termux-exec 是 bionic 库，glibc 进程继承到它会直接起不来。

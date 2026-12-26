@@ -13,6 +13,7 @@ import { ghProxy, pget } from "./pget.mjs";
 import { clearComponentRemovedRecoveryLock, hasManagedBridgeRegistration, retireManagedBridge, warmManagedBridge } from "./managed-bridge.mjs";
 import { clearBridgeConfigMapping, handleBridgeConfig, handleBridgeModels, handleBridgeRepair } from "./bridge-config.mjs";
 import { archiveProblem, parseTarListing } from "./archive-check.mjs";
+import { relocateTree } from "./devreloc.mjs";
 import { baseOwnedPaths } from "./orphans.mjs";
 import { ucAppBegin, ucAppWrote } from "./userconf.mjs";
 import { writeAtomic } from "./statefile.mjs";
@@ -266,10 +267,24 @@ async function compIndexFetch() {
   return compIndexCache;
 }
 
-/** 给当前工具包挑一个构建：base 等于已装工具包 gz 的 sha256 */
+/** ccc 等改名构建的工具包：快照与官方 devkit-2026.11.21.2 相同，只是包名等长改写，sha256 不同；
+ *  组件构建按官方 base sha 索引，这里把定制工具包 sha 映射到对应的官方 base（装完再改写路径） */
+const DEVKIT_BASE_ALIAS = {
+  "1f0f23387127a4350e05735015604c858889335d346484162e3eebb3d4c67b21": "2bb52baec3174d2565aa645f3a56286733899317bc22b609772f149c5a00a86a",
+};
+/** 当前工具包自己的目标包名（modules.json 的 target）；读不到按官方 cc.codroid */
+function devkitTarget() {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(PREFIX, "libexec/devkit/modules.json"), "utf8"));
+    return typeof j.target === "string" ? j.target : "";
+  } catch { return ""; }
+}
+/** 给当前工具包挑一个构建：base 等于已装工具包 gz 的 sha256（或定制工具包的官方别名） */
 function compBuildFor(entry, dk) {
   const sha = dk && dk.sha256;
-  return (entry.builds || []).find((b) => sha && b.base === sha) || null;
+  if (!sha) return null;
+  const builds = entry.builds || [];
+  return builds.find((b) => b.base === sha) || builds.find((b) => b.base === DEVKIT_BASE_ALIAS[sha]) || null;
 }
 
 // 版本号比较：数字段逐段比，缺的当 0（和 custom.mjs 的 verCmp 同一个口径）
@@ -336,7 +351,7 @@ function compUsers(id, dk = devkitIdentity(), recMap = null) {
   return out;
 }
 
-async function compList(force) {
+export async function compList(force) {
   if (!PREFIX) return { supported: false };
   const dk = devkitIdentity();
   const ix = await compIndex(force);
@@ -1202,6 +1217,15 @@ async function compRunInstall(id, b, job) {
     if (st.size !== Number(n) || (await sha256File(f, null, st.size)) !== h) throw new Error(tz("组件包里的文件校验不符：{file}", { file: rel }));
     job.done += st.size;
   }
+  // 非官方包名构建（ccc 等）：组件包按 cc.codroid 打的，搬进去前把路径等长换成当前包名
+  {
+    const target = devkitTarget();
+    if (target && target !== "cc.codroid") {
+      job.phase = "installing";
+      const n = await relocateTree(path.join(tree, "usr"), target);
+      if (n) log(`[comp] ${id}：路径重写 ${n} 个文件 → ${target}`);
+    }
+  }
   // 下载、校验跨了很久：依赖的工具包模块这期间可能被卸了，搬进去之前再核一次（#134）
   // 剩下的窗口只有「核完到搬完」这几毫秒：模块和组件两个管理器之间没有锁，真要严丝合缝得加一把（DeepSeek 复核 11-04）
   const goneMods = modulesMissingFor(b.baseDeps);
@@ -1274,7 +1298,7 @@ async function compSwitch(id, b, tree, job) {
     // 备份还在 = 上次安装回滚失败没恢复（compRunInstall 开头那次恢复也没放回去）：现在接着装会把残留备份和本次备份
     // 混在一起。要在改 .prev / 记录之前就停手，否则反复重试会丢旧记录身份（复核 R2-P2-3）
     if (fs.existsSync(bak)) throw new Error(tz("上次安装的备份还没恢复，请重试；不行就先卸载再重装"));
-    const rec = { id, source: b.source || "", version: b.version, upstream: b.upstream, base: b.base, sha256: b.sha256, bin: b.bin || [],
+    const rec = { id, source: b.source || "", version: b.version, upstream: b.upstream, base: (devkitIdentity() || {}).sha256 || b.base, sha256: b.sha256, bin: b.bin || [],
       requires: b.requires || [], skill: "", state: "installing", at: Date.now(), files: [], shared: [],
       // 依赖的底座包：卸工具包模块时据此判断有没有组件在用。不记的话要靠索引，刚启动 / 离线 / 索引里这个构建没了就判断不了（#104 05-001）
       ...(Array.isArray(b.baseDeps) ? { baseDeps: b.baseDeps.map((d) => (typeof d === "string" ? d : d && d.name)).filter(Boolean) } : {}) };

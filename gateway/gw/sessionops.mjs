@@ -21,6 +21,7 @@ import { forEachLine, lineWriter, writeAll, zipEntries, zipExtract, zipToFile } 
 import { archiveDb, archiveForget, archiveImport, saveArchive } from "./archive-store.mjs";
 import { isObj, loadState, saveState, stateUnread } from "./statefile.mjs";
 import { noteManaged } from "./sessmanaged.mjs";
+import { dropSessionSnapshots } from "./sessionsnap.mjs";
 
 // ── 会话管理：回收站 / 导出 / 导入 ─────────────────────────────────────
 // 回收站放在 claude 的 projects 目录之外（它看不见，--resume 也就找不回来），同一文件系统，挪进挪出都是 rename。
@@ -1019,6 +1020,7 @@ async function purgeUnlocked(id, { allowRebase = false } = {}) {
   if (meta.tx.side) removeCleanupFile(sideIn(slot), meta.tx.side, true);
   removeCleanupFile(mainIn(slot, id), meta.tx.file, true);
   removeSlot(slot);
+  if (!meta.tx.detached) dropSessionSnapshots(id);   // 彻底删除：快照一并清掉，避免被当成意外消失又恢复（#299）
   return true;
 }
 

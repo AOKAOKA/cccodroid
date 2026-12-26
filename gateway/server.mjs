@@ -71,6 +71,7 @@ import { routeUsage } from "./gw/usage.mjs";
 import { routeDevside } from "./gw/devside.mjs";
 import { routeFeedback } from "./gw/feedback.mjs";
 import { ensureSessionRetention, migrateHookPause, routeExtensions } from "./gw/extensions.mjs";
+import { snapshotSessions } from "./gw/sessionsnap.mjs";
 import { routeNotices } from "./gw/notices.mjs";
 import { routeReconcile } from "./gw/reconcile.mjs";
 import { PROJECTS, routeProjects } from "./gw/projects.mjs";
@@ -237,6 +238,9 @@ server.listen(CFG.port, "127.0.0.1", () => {
   try { startWorkIsland(); } catch (e) { log("工作岛启动失败: " + e.message); }
   migrateHookPause().catch((e) => log("转换 hooks 暂停失败: " + e.message));
   ensureSessionRetention().catch((e) => log("补会话保留期失败: " + e.message));
+  // 会话快照兜底（#299）：claude 自清理绕过回收站删 jsonl 时能从硬链接快照恢复；启动时一次，之后每 10 分钟一次
+  try { snapshotSessions(); } catch (e) { log("会话快照失败: " + e.message); }
+  setInterval(guarded("会话快照", () => snapshotSessions()), 10 * 60e3).unref();
   try { startAutoClean(); } catch (e) { log("存储自动清理启动失败: " + e.message); }
   // 托管桥（OpenAI 兼容端点）是应用的子进程：应用升级/被系统清掉时桥跟着没了，以前要等下一句消息才冷启动。
   // 启动后台预热一次，不阻塞网关；尊重停用状态，只恢复上个进程周期留下的故障锁。

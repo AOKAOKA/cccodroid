@@ -10,6 +10,7 @@ import {
   devkitIdentity, markChild, rmTreeBatched, sha256File, unmarkChild, uptimeMs,
 } from "./components.mjs";
 import { archiveProblem, parseTarListing } from "./archive-check.mjs";
+import { relocateTree } from "./devreloc.mjs";
 
 // ── 模块化工具包（0.3.9 起）──────────────────────────────────────────
 // 工具包按 devkit.json 的 modules 拆成基础块 + 若干模块（+ 自动算出的共享层），同一份 Termux 快照一起发布。
@@ -167,7 +168,12 @@ async function modStart(id, repair) {
   if (repair && !chain.includes(id)) chain.push(id);
   if (!chain.length) return { ok: true, already: true };
   const dk = devkitIdentity() || {};
-  if (!dk.base) return { ok: false, message: tz("工具包是从本地文件装的，不知道该去哪个 Release 下载模块。请先在设置里更新一次工具包") };
+  // 本地文件装的自定义工具包（ccc 的 devkit-pin base 是 file://）：模块包仍在官方 Release 里，按 modules.json 的 release 拼地址
+  let base = dk.base || "";
+  if (!base || base.startsWith("file://")) {
+    if (typeof mj.release === "string" && /^devkit-[A-Za-z0-9._-]+$/.test(mj.release)) base = `https://github.com/greyoak111/cccodroid/releases/download/${mj.release}/`;
+  }
+  if (!base) return { ok: false, message: tz("工具包是从本地文件装的，不知道该去哪个 Release 下载模块。请先在设置里更新一次工具包") };
   // 先校验所有块的下载信息，再加占位锁清理暂存树，避免 await 间隙并发 modStart 双装踩踏 $PREFIX
   for (const c of chain) {
     const b = blockOf(mj, c);
@@ -187,7 +193,7 @@ async function modStart(id, repair) {
     for (const c of chain) MOD_JOBS.set(c, job);
     job.promise = (async () => {
       try {
-        for (const c of chain) { job.current = c; await modRunInstall(mj, blockOf(mj, c), dk.base, job); }
+        for (const c of chain) { job.current = c; await modRunInstall(mj, blockOf(mj, c), base, job); }
         log(`[mod] 已装：${chain.join(" → ")}`);
       } catch (e) {
       job.error = e.message === "cancelled" ? "" : e.message;
@@ -371,6 +377,12 @@ async function modRunInstall(mj, m, base, job) {
     let st; try { st = fs.statSync(f); } catch { throw new Error(tz("模块包缺文件：{file}", { file: e.rel })); }
     if (st.size !== e.n || (await sha256File(f, null, st.size)) !== e.h) throw new Error(tz("模块包里的文件校验不符：{file}", { file: e.rel }));
     job.done += st.size;
+  }
+  // 非官方包名构建（ccc 等）：模块包按 cc.codroid 打的，搬进去前把路径等长换成当前包名
+  if (mj.target && mj.target !== "cc.codroid") {
+    job.phase = "installing"; job.done = 0;
+    const n = await relocateTree(path.join(tree, "usr"), mj.target);
+    if (n) log(`[mod] ${m.id}：路径重写 ${n} 个文件 → ${mj.target}`);
   }
   // 搬进去：.ok 最后写，中途被打断就是「没装」，重装会覆盖、卸载按 FILES 删
   job.phase = "installing";
