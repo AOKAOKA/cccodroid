@@ -11,6 +11,7 @@ import {
 } from "./components.mjs";
 import { archiveProblem, parseTarListing } from "./archive-check.mjs";
 import { relocateTree } from "./devreloc.mjs";
+import crypto from "node:crypto";
 
 // ── 模块化工具包（0.3.9 起）──────────────────────────────────────────
 // 工具包按 devkit.json 的 modules 拆成基础块 + 若干模块（+ 自动算出的共享层），同一份 Termux 快照一起发布。
@@ -58,6 +59,82 @@ export function modInstalled(mj, id) {
   return fs.existsSync(path.join(dirOf(m), ".ok")) && fs.existsSync(path.join(dirOf(m), "MANIFEST"));
 }
 const readLines = (f) => { try { return fs.readFileSync(f, "utf8").split("\n").filter(Boolean); } catch { return []; } };
+
+function hashFileSync(f) {
+  const h = crypto.createHash("sha256");
+  const fd = fs.openSync(f, "r"), buf = Buffer.alloc(1 << 20);
+  try { while (true) { const n = fs.readSync(fd, buf, 0, buf.length, null); if (!n) break; h.update(buf.subarray(0, n)); } }
+  finally { fs.closeSync(fd); }
+  return h.digest("hex");
+}
+
+/** 启动自愈（校验基线）：ccc 离线工具包的模块 MANIFEST 是模块本地格式（FILES/first-run.sh/...），
+ *  但 App 的 verifyDevkit 把每行路径当相对 $PREFIX 来查，于是报「工具包缺 N 个文件」。
+ *  这里按官方格式生成 usr 相对路径的 MANIFEST.local（App 优先读它），并修正 .devkit-manifest 自指条目。 */
+export async function healDevkitManifests() {
+  if (!PREFIX) return 0;
+  const mj = modulesInfo();
+  if (!mj) return 0;
+  let fixed = 0;
+  try {
+    const baseMan = path.join(PREFIX, "libexec/devkit/MANIFEST");
+    const localMan = path.join(PREFIX, ".devkit-manifest");
+    if (fs.existsSync(baseMan) && fs.existsSync(localMan)) {
+      const h = hashFileSync(baseMan), sz = fs.statSync(baseMan).size;
+      const lines = fs.readFileSync(localMan, "utf8").split("\n");
+      let ch = false;
+      const out = lines.map((l) => {
+        const p = l.split(" ", 3);
+        if (p.length === 3 && p[2] === "libexec/devkit/MANIFEST" && (p[0] !== h || p[1] !== String(sz))) { ch = true; return `${h} ${sz} libexec/devkit/MANIFEST`; }
+        return l;
+      });
+      if (ch) { fs.writeFileSync(localMan, out.join("\n")); fixed++; }
+    }
+  } catch {}
+  for (const m of mj.modules || []) {
+    if (m.kind === "base" || !m.dir || !modDirOk(m.dir)) continue;
+    const d = dirOf(m);
+    if (!fs.existsSync(path.join(d, ".ok"))) continue;
+    const local = path.join(d, "MANIFEST.local");
+    if (fs.existsSync(local)) continue;
+    const man = path.join(d, "MANIFEST");
+    if (!fs.existsSync(man)) continue;
+    let looksLocal = false;
+    for (const l of readLines(man)) { const p = l.split(" ", 3); if (p.length === 3) { if (!fs.existsSync(path.join(PREFIX, p[2]))) looksLocal = true; break; } }
+    if (!looksLocal) continue;
+    const entries = new Map();
+    for (const rel of filesOf(m)) {
+      if (!rel) continue;
+      const p = path.join(PREFIX, rel);
+      let st; try { st = fs.lstatSync(p); } catch { continue; }
+      if (st.isSymbolicLink() || !st.isFile()) continue;
+      entries.set(rel, { p, st });
+    }
+    const walk = (dir) => {
+      let es = [];
+      try { es = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+      for (const e of es) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) { walk(p); continue; }
+        if (e.isSymbolicLink() || !e.isFile()) continue;
+        if (e.name === "MANIFEST" || e.name === "MANIFEST.local" || e.name === ".ok") continue;
+        entries.set(path.relative(PREFIX, p).split(path.sep).join("/"), { p, st: fs.statSync(p) });
+      }
+    };
+    walk(d);
+    const lines = [];
+    let i = 0;
+    for (const [rel, { p, st }] of entries) {
+      let h; try { h = hashFileSync(p); } catch { continue; }
+      lines.push(`${h} ${st.size} ${rel}`);
+      if (++i % 128 === 0) await new Promise((r) => setImmediate(r));
+    }
+    lines.sort((a, b) => (a.split(" ", 3)[2] < b.split(" ", 3)[2] ? -1 : 1));
+    try { fs.writeFileSync(local, lines.join("\n") + "\n"); fixed++; log(`[mod] 已生成 ${m.id} 的 MANIFEST.local（${lines.length} 个文件）`); } catch {}
+  }
+  if (fixed) log(`[mod] 工具包校验基线已修正 ${fixed} 处`);
+  return fixed;
+}
 
 /** 启动自愈：ccc 定制离线工具包打包时没带上各模块的 .ok 标记，重装工具包后会全部显示「未安装」。
  *  文件齐全（MANIFEST/FILES 在，FILES 里的非文档路径都在）时补写 .ok，免得每次重装都要重新下载几百 MB。 */

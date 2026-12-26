@@ -111,3 +111,45 @@ test("启动自愈：文件齐全但缺 .ok 的模块自动补标记，缺文件
     fs.rmSync(path.join(PREFIX, ".devkit-ok"), { force: true });
   }
 });
+
+test("校验基线自愈：生成 usr 相对路径的 MANIFEST.local 并修正 .devkit-manifest 自指条目", async () => {
+  if (!PREFIX) return;
+  const crypto = await import("node:crypto");
+  const { healDevkitManifests } = await import("../gw/modules.mjs");
+  const dk = path.join(PREFIX, "libexec", "devkit");
+  const m1 = path.join(dk, "modules", "m1");
+  fs.mkdirSync(m1, { recursive: true });
+  fs.writeFileSync(path.join(PREFIX, ".devkit-ok"), JSON.stringify({ sha256: CCC_SHA, at: Date.now() }));
+  fs.writeFileSync(path.join(dk, "MANIFEST"), "base\n");
+  const bh = crypto.createHash("sha256").update("base\n").digest("hex");
+  fs.writeFileSync(path.join(PREFIX, ".devkit-manifest"), `deadbeef 1 libexec/devkit/MANIFEST\n${bh} 5 libexec/devkit/MANIFEST\n`);
+  fs.writeFileSync(path.join(dk, "modules.json"), JSON.stringify({ target: "cc.ccc.app", release: "devkit-2026.11.21.2", modules: [
+    { id: "base", kind: "base", dir: "libexec/devkit", gz: { sha256: "x" } },
+    { id: "m1", kind: "module", dir: "libexec/devkit/modules/m1", gz: { sha256: "g" } },
+  ] }));
+  fs.writeFileSync(path.join(m1, "MANIFEST"), "aaa 1 FILES\n");
+  fs.writeFileSync(path.join(m1, "FILES"), "bin/m1\n");
+  fs.writeFileSync(path.join(m1, "first-run.sh"), "x\n");
+  fs.writeFileSync(path.join(m1, ".ok"), "{}\n");
+  fs.mkdirSync(path.join(PREFIX, "bin"), { recursive: true });
+  fs.writeFileSync(path.join(PREFIX, "bin", "m1"), "hi\n");
+  try {
+    const n = await healDevkitManifests();
+    assert.equal(n, 2);
+    const loc = fs.readFileSync(path.join(m1, "MANIFEST.local"), "utf8").split("\n").filter(Boolean);
+    assert.ok(loc.some((l) => l.endsWith(" bin/m1")));
+    assert.ok(loc.some((l) => l.endsWith(" libexec/devkit/modules/m1/FILES")));
+    assert.ok(loc.some((l) => l.endsWith(" libexec/devkit/modules/m1/first-run.sh")));
+    assert.ok(!loc.some((l) => l.endsWith(" libexec/devkit/modules/m1/MANIFEST")));
+    const dm = fs.readFileSync(path.join(PREFIX, ".devkit-manifest"), "utf8");
+    assert.ok(dm.includes(`${bh} 5 libexec/devkit/MANIFEST`));
+    assert.ok(!dm.includes("deadbeef"));
+  } finally {
+    fs.rmSync(path.join(PREFIX, "bin", "m1"), { force: true });
+    fs.rmSync(path.join(dk, "modules"), { recursive: true, force: true });
+    fs.rmSync(path.join(PREFIX, ".devkit-ok"), { force: true });
+    fs.rmSync(path.join(PREFIX, ".devkit-manifest"), { force: true });
+    fs.rmSync(path.join(dk, "MANIFEST"), { force: true });
+    fs.rmSync(path.join(dk, "modules.json"), { force: true });
+  }
+});
